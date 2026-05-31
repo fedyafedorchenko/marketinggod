@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agency OS — Marketing Wizard</title>
+  <style>
+    :root {
+      --bg:#05060a;
+      --bg2:#0b1020;
+      --surface:rgba(255,255,255,.07);
+      --surface2:rgba(255,255,255,.115);
+      --line:rgba(255,255,255,.13);
+      --text:#f6f8ff;
+      --muted:#aab4c8;
+      --muted2:#737f96;
+      --accent:#d8ff3e;
+      --accent2:#6ee7ff;
+      --purple:#a78bfa;
+      --ok:#69f0ae;
+      --warn:#ffd166;
+      --danger:#ff6b81;
+      --shadow:0 30px 90px rgba(0,0,0,.42);
+      --radius:32px;
+    }
+
+    *{box-sizing:border-box}
+    *{min-width:0}
+    h1,h2,h3,h4,p,span,b,strong,td,th,li,label,button,input,select,textarea{
+      overflow-wrap:anywhere;
+      word-break:normal;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,Manrope,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(circle at 15% 10%,rgba(216,255,62,.16),transparent 26%),
+        radial-gradient(circle at 85% 8%,rgba(110,231,255,.14),transparent 28%),
+        radial-gradient(circle at 50% 60%,rgba(167,139,250,.11),transparent 36%),
+        linear-gradient(135deg,#05060a 0%,#0b1020 48%,#060711 100%);
+      overflow:hidden;
+    }
+
+    body:before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+      background-size:56px 56px;
+      mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 86%);
+      pointer-events:none;
+      z-index:-2;
+    }
+
+    a{color:inherit;text-decoration:none}
+    button,input,select,textarea{font:inherit}
+
+    .app{
+      width:min(1440px,calc(100% - 28px));
+      height:calc(100vh - 28px);
+      margin:14px auto;
+      display:grid;
+      grid-template-columns:290px 1fr;
+      border:1px solid var(--line);
+      border-radius:36px;
+      background:rgba(5,6,10,.58);
+      backdrop-filter:blur(22px);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .sidebar{
+      padding:24px;
+      border-right:1px solid var(--line);
+      background:rgba(255,255,255,.035);
+      overflow:auto;
+    }
+
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:28px;
+      font-weight:950;
+      letter-spacing:-.04em;
+    }
+
+    .logo-mark{
+      width:42px;height:42px;
+      border-radius:15px;
+      display:grid;
+      place-items:center;
+      background:linear-gradient(135deg,var(--accent),#fff);
+      color:#060711;
+      box-shadow:0 0 40px rgba(216,255,62,.25);
+    }
+
+    .logo small{
+      display:block;
+      color:var(--muted);
+      font-weight:600;
+      letter-spacing:0;
+      margin-top:2px;
+      font-size:12px;
+    }
+
+    .side-label{
+      margin:22px 0 10px;
+      color:var(--muted2);
+      text-transform:uppercase;
+      letter-spacing:.13em;
+      font-size:11px;
+    }
+
+    .step-nav{
+      display:grid;
+      gap:8px;
+    }
+
+    .nav-item{
+      width:100%;
+      display:grid;
+      grid-template-columns:34px 1fr;
+      gap:10px;
+      align-items:center;
+      padding:11px;
+      border:1px solid transparent;
+      border-radius:18px;
+      color:var(--muted);
+      background:transparent;
+      text-align:left;
+      cursor:pointer;
+      transition:.2s ease;
+    }
+
+    .nav-item:hover{background:rgba(255,255,255,.055);color:var(--text)}
+    .nav-item.active{
+      color:var(--text);
+      background:rgba(216,255,62,.115);
+      border-color:rgba(216,255,62,.24);
+    }
+
+    .num{
+      width:34px;height:34px;
+      border-radius:12px;
+      display:grid;
+      place-items:center;
+      background:rgba(255,255,255,.075);
+      color:var(--muted);
+      font-weight:900;
+      font-size:12px;
+    }
+
+    .nav-item.active .num{
+      background:var(--accent);
+      color:#060711;
+    }
+
+    .nav-copy b{display:block;font-size:14px}
+    .nav-copy span{display:block;color:var(--muted2);font-size:12px;margin-top:2px}
+
+
+    .nav-item{
+      position:relative;
+      overflow:hidden;
+    }
+
+    .nav-item:before{
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(90deg,transparent,rgba(216,255,62,.12),transparent);
+      transform:translateX(-110%);
+      transition:transform .45s ease;
+      pointer-events:none;
+    }
+
+    .nav-item:hover:before{
+      transform:translateX(110%);
+    }
+
+    .nav-item:hover .num{
+      transform:scale(1.08) rotate(-2deg);
+      box-shadow:0 0 26px rgba(216,255,62,.12);
+    }
+
+    .nav-item .num{
+      transition:.22s ease;
+    }
+
+    .nav-item:not(.active){
+      cursor:default;
+    }
+
+    .side-card{
+      margin-top:24px;
+      padding:16px;
+      border:1px solid var(--line);
+      border-radius:22px;
+      background:rgba(0,0,0,.16);
+    }
+
+    .side-card b{display:block;margin-bottom:7px}
+    .side-card p{margin:0;color:var(--muted);font-size:13px;line-height:1.45}
+
+    .main{
+      min-width:0;
+      display:grid;
+      grid-template-rows:auto 1fr auto;
+      overflow:hidden;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      padding:20px 24px;
+      border-bottom:1px solid var(--line);
+      background:rgba(255,255,255,.025);
+    }
+
+    .progress-wrap{flex:1}
+    .progress-meta{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:8px;
+    }
+
+    .track{
+      height:9px;
+      border-radius:999px;
+      background:rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+
+    .fill{
+      height:100%;
+      width:16.6%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));
+      transition:.35s ease;
+    }
+
+    .top-actions{display:flex;gap:10px}
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      min-height:44px;
+      padding:11px 18px;
+      border:1px solid rgba(255,255,255,.17);
+      border-radius:999px;
+      background:var(--accent);
+      color:#080a0f;
+      font-weight:900;
+      cursor:pointer;
+      transition:.22s ease;
+      box-shadow:0 18px 50px rgba(216,255,62,.18);
+      white-space:nowrap;
+    }
+
+    .btn:hover{transform:translateY(-2px)}
+    .btn.secondary{background:rgba(255,255,255,.07);color:var(--text);box-shadow:none}
+    .btn.ghost{background:transparent;color:var(--muted);box-shadow:none}
+
+    .screen-wrap{
+      position:relative;
+      overflow:hidden;
+      height:100%;
+    }
+
+    .screen{
+      position:absolute;
+      inset:0;
+      padding:28px;
+      overflow:auto;
+      opacity:0;
+      pointer-events:none;
+      transform:translateX(28px) scale(.985);
+      transition:.36s cubic-bezier(.22,.8,.28,1);
+    }
+
+    .screen.active{
+      opacity:1;
+      pointer-events:auto;
+      transform:translateX(0) scale(1);
+    }
+
+    .footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      padding:18px 24px;
+      border-top:1px solid var(--line);
+      background:rgba(255,255,255,.025);
+    }
+
+    .footer-hint{
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    h1,h2,h3,h4,p{margin-top:0}
+    h1{
+      font-size:clamp(46px,6.2vw,92px);
+      line-height:.9;
+      letter-spacing:-.085em;
+      margin-bottom:22px;
+      max-width:900px;
+    }
+
+    h2{
+      font-size:clamp(34px,4.3vw,62px);
+      line-height:.96;
+      letter-spacing:-.065em;
+      margin-bottom:14px;
+    }
+
+    h3{font-size:24px;line-height:1.08;letter-spacing:-.035em;margin-bottom:10px}
+    h4{font-size:17px;margin-bottom:8px;letter-spacing:-.02em}
+    p{color:var(--muted);line-height:1.55}
+
+    .hero-grid{
+      display:grid;
+      grid-template-columns:.94fr 1.06fr;
+      gap:22px;
+      align-items:stretch;
+      min-height:100%;
+    }
+
+    .hero-card{
+      padding:38px;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:
+        radial-gradient(circle at 10% 0%,rgba(216,255,62,.14),transparent 35%),
+        rgba(255,255,255,.06);
+      box-shadow:var(--shadow);
+    }
+
+    .eyebrow{
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      margin-bottom:20px;
+      padding:8px 13px;
+      border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:#d9e1ef;
+      font-size:14px;
+    }
+
+    .pulse{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--accent);
+      box-shadow:0 0 0 0 rgba(216,255,62,.7);
+      animation:pulse 1.8s infinite;
+    }
+
+    @keyframes pulse{
+      70%{box-shadow:0 0 0 14px rgba(216,255,62,0)}
+      100%{box-shadow:0 0 0 0 rgba(216,255,62,0)}
+    }
+
+    .micro-list{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+      margin-top:24px;
+    }
+
+    .micro-item{
+      display:flex;
+      gap:9px;
+      align-items:center;
+      color:#dfe7f6;
+      font-size:14px;
+    }
+
+    .check{
+      width:20px;height:20px;border-radius:50%;
+      display:grid;place-items:center;
+      background:rgba(105,240,174,.14);
+      color:var(--ok);
+      font-weight:900;
+      flex:none;
+    }
+
+    .product-window{
+      height:100%;
+      min-height:520px;
+      padding:16px;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:
+        radial-gradient(circle at 100% 0%,rgba(110,231,255,.11),transparent 30%),
+        rgba(255,255,255,.055);
+      overflow:hidden;
+    }
+
+    .dash{
+      height:100%;
+      display:grid;
+      grid-template-rows:auto 1fr;
+      border:1px solid var(--line);
+      border-radius:26px;
+      background:rgba(6,8,15,.72);
+      overflow:hidden;
+    }
+
+    .dash-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:14px;
+      padding:15px 17px;
+      border-bottom:1px solid var(--line);
+      background:rgba(255,255,255,.045);
+    }
+
+    .dots{display:flex;gap:7px}
+    .dot{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.22)}
+    .dash-label{color:var(--muted);font-size:13px}
+
+    .dash-body{
+      padding:18px;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      align-content:start;
+    }
+
+    .mini-card{
+      padding:16px;
+      border:1px solid var(--line);
+      border-radius:20px;
+      background:rgba(255,255,255,.065);
+    }
+
+    .mini-card.wide{grid-column:1/-1}
+    .metric{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;margin-bottom:8px}
+    .mini-label{color:var(--muted);font-size:13px}
+
+    .flow-map{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:8px;
+      margin-top:12px;
+    }
+
+    .flow-step{
+      padding:12px 10px;
+      border-radius:15px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.18);
+      color:#dfe7f6;
+      text-align:center;
+      font-size:12px;
+    }
+
+    .panel{
+      padding:28px;
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:rgba(255,255,255,.06);
+      box-shadow:0 20px 70px rgba(0,0,0,.22);
+    }
+
+    .section-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:22px;
+      margin-bottom:22px;
+    }
+
+    .section-head p{max-width:680px;font-size:17px}
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:7px 10px;
+      border-radius:999px;
+      color:var(--accent);
+      background:rgba(216,255,62,.1);
+      border:1px solid rgba(216,255,62,.18);
+      font-size:12px;
+      font-weight:850;
+      white-space:nowrap;
+    }
+
+    .badge.blue{color:var(--accent2);background:rgba(110,231,255,.1);border-color:rgba(110,231,255,.2)}
+    .badge.purple{color:#cbbdff;background:rgba(167,139,250,.12);border-color:rgba(167,139,250,.22)}
+    .badge.warn{color:var(--warn);background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.22)}
+
+    .logic-grid{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:12px;
+    }
+
+    .card{
+      position:relative;
+      padding:22px;
+      border:1px solid var(--line);
+      border-radius:26px;
+      background:var(--surface);
+      overflow:hidden;
+      transition:.25s ease;
+      min-width:0;
+    }
+
+    .card:hover{transform:translateY(-3px);background:rgba(255,255,255,.1)}
+    .num{
+      width:38px;height:38px;
+      display:grid;place-items:center;
+      border-radius:14px;
+      color:#05060a;
+      background:var(--accent);
+      font-weight:950;
+      margin-bottom:18px;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .field{display:grid;gap:7px}
+    .field.full{grid-column:1/-1}
+    label{color:var(--muted);font-size:13px;font-weight:650}
+
+    input,select,textarea{
+      width:100%;
+      padding:14px 16px;
+      min-height:54px;
+      border-radius:22px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.24);
+      color:var(--text);
+      outline:none;
+      transition:.2s ease;
+    }
+
+    textarea{min-height:96px;resize:vertical}
+    select{
+      appearance:none;
+      background-image:
+        linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+        linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+      background-position:
+        calc(100% - 22px) 50%,
+        calc(100% - 15px) 50%;
+      background-size:7px 7px,7px 7px;
+      background-repeat:no-repeat;
+      padding-right:44px;
+    }
+
+    select option{background:#111827;color:#fff}
+
+    input:focus,select:focus,textarea:focus{
+      border-color:rgba(216,255,62,.46);
+      box-shadow:0 0 0 4px rgba(216,255,62,.08);
+    }
+
+    .steps-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+      gap:12px;
+    }
+
+    .step-card{
+      padding:17px;
+      border-radius:22px;
+      border:1px solid var(--line);
+      background:rgba(0,0,0,.16);
+      min-width:0;
+      overflow:hidden;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+
+    .step-card b{
+      display:block;
+      margin-bottom:6px;
+      line-height:1.25;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+    .step-card span{
+      display:block;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+      word-break:break-word;
+      overflow-wrap:anywhere;
+    }
+
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .channel-list{display:grid;gap:10px}
+
+    .channel-row{
+      display:grid;
+      grid-template-columns:auto minmax(0,1fr) auto;
+      align-items:center;
+      gap:12px;
+      padding:14px;
+      border-radius:20px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      min-width:0;
+      overflow:hidden;
+    }
+
+    .channel-dot{
+      width:38px;height:38px;
+      display:grid;place-items:center;
+      border-radius:14px;
+      background:rgba(216,255,62,.12);
+      color:var(--accent);
+      font-weight:900;
+    }
+
+    .channel-row strong{display:block;margin-bottom:3px}
+    .channel-row span{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+      display:block;
+      overflow-wrap:anywhere;
+    }
+
+    .automation-map{
+      display:grid;
+      grid-template-columns:repeat(6,1fr);
+      gap:10px;
+    }
+
+    .auto-node{
+      position:relative;
+      padding:17px;
+      min-height:150px;
+      border-radius:22px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+    }
+
+    .auto-node:after{
+      content:"→";
+      position:absolute;
+      top:50%;
+      right:-14px;
+      transform:translateY(-50%);
+      color:rgba(255,255,255,.34);
+      font-weight:900;
+    }
+
+    .auto-node:last-child:after{content:""}
+    .auto-node b{display:block;margin-bottom:8px}
+    .auto-node span{color:var(--muted);font-size:13px}
+
+    .roadmap{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+
+    .road-card{
+      min-height:420px;
+      padding:26px;
+      border-radius:var(--radius);
+    }
+
+    .road-day{
+      margin-bottom:18px;
+      font-size:58px;
+      line-height:1;
+      font-weight:950;
+      letter-spacing:-.08em;
+      color:var(--accent);
+    }
+
+    ul{margin:14px 0 0;padding-left:18px;color:var(--muted)}
+    li{margin:8px 0}
+
+    .table-wrap{
+      overflow:hidden;
+      border:1px solid var(--line);
+      border-radius:24px;
+      background:rgba(255,255,255,.045);
+    }
+
+    table{width:100%;border-collapse:collapse}
+    th,td{
+      padding:16px;
+      border-bottom:1px solid var(--line);
+      text-align:left;
+      vertical-align:top;
+      font-size:14px;
+    }
+
+    th{
+      color:var(--muted);
+      background:rgba(255,255,255,.055);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    tr:last-child td{border-bottom:0}
+    td{color:#dfe7f6}
+
+    .team-grid{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:14px;
+    }
+
+    .role-card{
+      padding:18px;
+      border-radius:22px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+    }
+
+    .role-card b{display:block;margin-bottom:7px}
+    .role-card span{color:var(--muted);font-size:13px}
+
+    .pricing{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+    }
+
+    .price-card{
+      padding:28px;
+      border-radius:var(--radius);
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.065);
+    }
+
+    .price-card.featured{
+      background:
+        radial-gradient(circle at top right,rgba(216,255,62,.18),transparent 36%),
+        rgba(255,255,255,.1);
+      border-color:rgba(216,255,62,.3);
+    }
+
+    .price{
+      margin:18px 0 6px;
+      font-size:42px;
+      line-height:1;
+      font-weight:950;
+      letter-spacing:-.07em;
+    }
+
+    .note{
+      margin-top:16px;
+      padding:14px 16px;
+      border:1px dashed rgba(216,255,62,.4);
+      border-radius:18px;
+      color:#dfe7f6;
+      background:rgba(216,255,62,.075);
+      font-size:14px;
+    }
+
+
+    .btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none!important;
+      box-shadow:none!important;
+    }
+
+    @media(max-width:1380px){
+      .steps-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+      .grid-2{grid-template-columns:1fr}
+    }
+
+    @media(max-width:980px){
+      .badge{white-space:normal}
+      .channel-row{grid-template-columns:auto minmax(0,1fr)}
+      .channel-row .badge{grid-column:2;justify-self:start}
+    }
+
+
+
+
+
+    .budget-guidance{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .guidance-card{
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:22px;
+      background:rgba(216,255,62,.065);
+      min-width:0;
+    }
+
+    .guidance-card b{
+      display:block;
+      margin-bottom:8px;
+      color:var(--text);
+    }
+
+    .guidance-card span{
+      display:block;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.48;
+      overflow-wrap:break-word;
+    }
+
+    .team-form{
+      margin-top:18px;
+    }
+
+    input[readonly]{
+      opacity:.9;
+      cursor:not-allowed;
+      background:rgba(216,255,62,.075);
+      border-color:rgba(216,255,62,.22);
+    }
+
+    .summary-card span strong{
+      color:var(--text);
+    }
+
+    .channel-workspace{
+      display:grid;
+      grid-template-columns:minmax(280px,.75fr) minmax(0,1.25fr);
+      gap:16px;
+      align-items:start;
+    }
+
+    .channel-row{
+      width:100%;
+      cursor:pointer;
+      color:var(--text);
+      text-align:left;
+      border:1px solid var(--line);
+      transition:.22s ease;
+    }
+
+    .channel-row:hover,
+    .channel-row.active{
+      border-color:rgba(216,255,62,.38);
+      background:rgba(216,255,62,.095);
+      transform:translateY(-2px);
+    }
+
+    .channel-detail-card{
+      min-height:560px;
+      padding:24px;
+      border:1px solid var(--line);
+      border-radius:28px;
+      background:
+        radial-gradient(circle at 100% 0%,rgba(216,255,62,.12),transparent 34%),
+        rgba(255,255,255,.065);
+      overflow:hidden;
+      animation:detailIn .35s cubic-bezier(.22,.8,.28,1) both;
+    }
+
+    .channel-detail-card.switching{
+      animation:detailOut .16s ease both;
+    }
+
+    @keyframes detailIn{
+      from{opacity:0;transform:translateY(14px) scale(.985)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+
+    @keyframes detailOut{
+      from{opacity:1;transform:translateY(0)}
+      to{opacity:0;transform:translateY(8px)}
+    }
+
+    .detail-head{
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      align-items:flex-start;
+      margin-bottom:18px;
+    }
+
+    .detail-head p{
+      margin-bottom:0;
+      max-width:680px;
+    }
+
+    .detail-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+      margin-top:16px;
+    }
+
+    .detail-section{
+      padding:16px;
+      border:1px solid var(--line);
+      border-radius:20px;
+      background:rgba(0,0,0,.16);
+      min-width:0;
+      overflow:hidden;
+    }
+
+    .detail-section.full{
+      grid-column:1/-1;
+    }
+
+    .detail-section b{
+      display:block;
+      margin-bottom:8px;
+      line-height:1.25;
+    }
+
+    .detail-section span,
+    .detail-section li{
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+    }
+
+    .detail-section ul{
+      margin:0;
+      padding-left:18px;
+    }
+
+    .client-summary-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:14px;
+    }
+
+    .summary-card{
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:22px;
+      background:rgba(0,0,0,.16);
+      min-width:0;
+    }
+
+    .summary-card b{
+      display:block;
+      margin-bottom:8px;
+    }
+
+    .summary-card span{
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.45;
+      display:block;
+    }
+
+    .locked-hint{
+      color:var(--warn)!important;
+      font-weight:800;
+    }
+
+    @media(max-width:1180px){
+  
+
+    .budget-guidance{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .guidance-card{
+      padding:18px;
+      border:1px solid var(--line);
+      border-radius:22px;
+      background:rgba(216,255,62,.065);
+      min-width:0;
+    }
+
+    .guidance-card b{
+      display:block;
+      margin-bottom:8px;
+      color:var(--text);
+    }
+
+    .guidance-card span{
+      display:block;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.48;
+      overflow-wrap:break-word;
+    }
+
+    .team-form{
+      margin-top:18px;
+    }
+
+    input[readonly]{
+      opacity:.9;
+      cursor:not-allowed;
+      background:rgba(216,255,62,.075);
+      border-color:rgba(216,255,62,.22);
+    }
+
+    .summary-card span strong{
+      color:var(--text);
+    }
+
+    .channel-workspace{
+        grid-template-columns:1fr;
+      }
+      .channel-detail-card{
+        min-height:auto;
+      }
+    }
+
+    @media(max-width:760px){
+      .detail-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .final-stack{
+      display:grid;
+      gap:18px;
+    }
+
+    .team-grid{
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    }
+
+    .pricing{
+      grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+      align-items:stretch;
+    }
+
+    .role-card,
+    .price-card{
+      min-width:0;
+      overflow:hidden;
+      overflow-wrap:break-word;
+      word-break:normal;
+    }
+
+    .role-card b,
+    .role-card span,
+    .price-card p,
+    .price-card li{
+      overflow-wrap:break-word;
+      word-break:normal;
+      hyphens:none;
+    }
+
+    .role-card b{
+      font-size:16px;
+      line-height:1.25;
+    }
+
+    .role-card span{
+      display:block;
+      line-height:1.45;
+    }
+
+    .price{
+      white-space:normal;
+      overflow-wrap:normal;
+      word-break:normal;
+    }
+
+    .price-card.featured{
+      transform:none;
+    }
+
+    .loading-overlay{
+      position:fixed;
+      inset:0;
+      z-index:999;
+      display:none;
+      place-items:center;
+      background:
+        radial-gradient(circle at 50% 40%,rgba(216,255,62,.18),transparent 28%),
+        rgba(5,6,10,.82);
+      backdrop-filter:blur(22px);
+    }
+
+    .loading-overlay.active{
+      display:grid;
+      animation:fadeIn .22s ease both;
+    }
+
+    .loading-card{
+      width:min(560px,calc(100% - 32px));
+      padding:30px;
+      border:1px solid var(--line);
+      border-radius:32px;
+      background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.06));
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+
+    .loader-ring{
+      width:76px;
+      height:76px;
+      margin:0 auto 20px;
+      border-radius:50%;
+      border:3px solid rgba(255,255,255,.16);
+      border-top-color:var(--accent);
+      border-right-color:var(--accent2);
+      animation:spin 1s linear infinite;
+    }
+
+    .loading-title{
+      font-size:28px;
+      font-weight:950;
+      letter-spacing:-.04em;
+      margin-bottom:8px;
+    }
+
+    .loading-text{
+      color:var(--muted);
+      margin-bottom:18px;
+    }
+
+    .loading-steps{
+      display:grid;
+      gap:8px;
+      text-align:left;
+    }
+
+    .loading-step{
+      padding:10px 12px;
+      border:1px solid var(--line);
+      border-radius:15px;
+      background:rgba(0,0,0,.18);
+      color:#dfe7f6;
+      font-size:14px;
+      opacity:.55;
+      transform:translateY(4px);
+      animation:stepPulse 1.8s ease infinite;
+    }
+
+    .loading-step:nth-child(2){animation-delay:.25s}
+    .loading-step:nth-child(3){animation-delay:.5s}
+    .loading-step:nth-child(4){animation-delay:.75s}
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes stepPulse{
+      0%,100%{opacity:.45;transform:translateY(4px)}
+      50%{opacity:1;transform:translateY(0)}
+    }
+
+    @media(max-width:1180px){
+      body{overflow:auto}
+      .app{height:auto;min-height:calc(100vh - 28px);grid-template-columns:1fr}
+      .sidebar{display:none}
+      .screen{position:relative;display:none;min-height:calc(100vh - 170px)}
+      .screen.active{display:block}
+      .hero-grid,.grid-2{grid-template-columns:1fr}
+      .logic-grid,.automation-map{grid-template-columns:repeat(3,1fr)}
+      .roadmap,.pricing,.team-grid{grid-template-columns:repeat(2,1fr)}
+    }
+
+    @media(max-width:760px){
+      .app{width:min(100% - 14px,1440px);margin:7px auto;border-radius:24px}
+      .topbar,.footer{padding:14px;flex-wrap:wrap}
+      .screen{padding:16px}
+      .hero-card,.panel{padding:22px;border-radius:24px}
+      .logic-grid,.automation-map,.roadmap,.pricing,.team-grid,.steps-grid,.form-grid,.micro-list,.dash-body{grid-template-columns:1fr}
+      .flow-map{grid-template-columns:1fr}
+      .table-wrap{overflow-x:auto}
+      table{min-width:850px}
+      .auto-node:after{content:"↓";top:auto;right:50%;bottom:-18px;transform:translateX(50%)}
+      h1{font-size:44px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">A</div>
+        <div>Agency OS<small>marketing planning SaaS</small></div>
+      </div>
+
+      <div class="side-label">Этапы</div>
+      <div class="step-nav">
+        <button class="nav-item active" data-step="0"><span class="num">01</span><span class="nav-copy"><b>Обзор</b><span>идея продукта</span></span></button>
+        <button class="nav-item" data-step="1"><span class="num">02</span><span class="nav-copy"><b>Логика</b><span>система агентства</span></span></button>
+        <button class="nav-item" data-step="2"><span class="num">03</span><span class="nav-copy"><b>Генератор</b><span>данные проекта</span></span></button>
+        <button class="nav-item" data-step="3"><span class="num">04</span><span class="nav-copy"><b>Каналы</b><span>этапы и KPI</span></span></button>
+        <button class="nav-item" data-step="4"><span class="num">05</span><span class="nav-copy"><b>Воронка</b><span>CRM и дожим</span></span></button>
+        <button class="nav-item" data-step="5"><span class="num">06</span><span class="nav-copy"><b>Roadmap</b><span>14 / 30 / 90</span></span></button>
+        <button class="nav-item" data-step="6"><span class="num">07</span><span class="nav-copy"><b>Бюджеты</b><span>рынок РФ</span></span></button>
+        <button class="nav-item" data-step="7"><span class="num">08</span><span class="nav-copy"><b>Команда</b><span>роли и итог</span></span></button>
+      </div>
+
+      <div class="side-card">
+        <b>Один экран</b>
+        <p>Показывается только текущий этап. Кнопки ниже переключают сценарий как SaaS-мастер.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="progress-wrap">
+          <div class="progress-meta"><span id="stepName">01 · Обзор продукта</span><span id="stepPercent">13%</span></div>
+          <div class="track"><div class="fill" id="progressFill"></div></div>
+        </div>
+        <div class="top-actions">
+          <button class="btn secondary" onclick="saveState()">Сохранить</button>
+          <button class="btn ghost" onclick="resetState()">Сбросить</button>
+        </div>
+      </header>
+
+      <div class="screen-wrap">
+        <section class="screen active" data-screen="0">
+          <div class="hero-grid">
+            <div class="hero-card">
+              <div class="eyebrow"><span class="pulse"></span> SaaS-проект для агентства, маркетолога и владельца бизнеса</div>
+              <h1>Маркетинговый план, который собирается как продукт.</h1>
+              <p>Agency OS превращает хаос из каналов, гипотез, бюджетов, задач, аналитики и команды в понятный пошаговый план: что делать, зачем, сколько стоит, кто отвечает и как измерять результат.</p>
+              <div class="micro-list">
+                <div class="micro-item"><span class="check">✓</span> Каналы под нишу и стадию проекта</div>
+                <div class="micro-item"><span class="check">✓</span> Реклама отдельно от работы команды</div>
+                <div class="micro-item"><span class="check">✓</span> Воронка: трафик → лид → CRM → продажа</div>
+                <div class="micro-item"><span class="check">✓</span> Roadmap на 14, 30 и 90 дней</div>
+              </div>
+            </div>
+
+            <div class="product-window">
+              <div class="dash">
+                <div class="dash-top">
+                  <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                  <div class="dash-label">agency-os.app / project-dashboard</div>
+                  <span class="badge">Live strategy</span>
+                </div>
+                <div class="dash-body">
+                  <div class="mini-card"><div class="metric">12</div><div class="mini-label">маркетинговых гипотез</div></div>
+                  <div class="mini-card"><div class="metric">6</div><div class="mini-label">каналов в первом запуске</div></div>
+                  <div class="mini-card"><div class="metric">430к</div><div class="mini-label">рекламный тест / месяц</div></div>
+                  <div class="mini-card"><div class="metric">8</div><div class="mini-label">ролей в команде</div></div>
+                  <div class="mini-card wide">
+                    <h4>Система запуска</h4>
+                    <div class="flow-map">
+                      <div class="flow-step">Бриф</div>
+                      <div class="flow-step">Анализ</div>
+                      <div class="flow-step">Оффер</div>
+                      <div class="flow-step">Трафик</div>
+                      <div class="flow-step">CRM</div>
+                    </div>
+                    <div class="note">Главная задача интерфейса — не красиво показать каналы, а заставить команду действовать по единой логике.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="1">
+          <div class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Логика SaaS-проекта</h2>
+                <p>Система должна отвечать не на вопрос «где рекламироваться?», а на вопрос «как собрать управляемую маркетинговую машину под конкретный бизнес?»</p>
+              </div>
+              <span class="badge blue">Core logic</span>
+            </div>
+            <div class="logic-grid">
+              <div class="card"><div class="num">1</div><h3>Погружение</h3><p>Ниша, продукт, маржа, география, ЛПР, конкуренты, текущие точки продаж.</p></div>
+              <div class="card"><div class="num">2</div><h3>Аналитика</h3><p>ABC/RFM, ЦА, спрос, отзывы, форумы, текущая аналитика и слабые места воронки.</p></div>
+              <div class="card"><div class="num">3</div><h3>Стратегия</h3><p>Позиционирование, 4P/4C, офферы, сегменты, сценарии входа и KPI.</p></div>
+              <div class="card"><div class="num">4</div><h3>Запуск</h3><p>Яндекс, VK, Telegram, SEO, Авито, CRM, ретаргетинг и контент.</p></div>
+              <div class="card"><div class="num">5</div><h3>Масштаб</h3><p>Оптимизация связок, перераспределение бюджета, автоматизация и регламенты.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="2">
+          <div class="grid-2">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>Генератор маркетингового плана</h2>
+                  <p>Пользователь вводит данные, а система собирает каналы, задачи, сроки, бюджет и команду.</p>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label>Название клиента / проекта</label>
+                  <input id="inputClientName" placeholder="Например: ООО Ромашка / AI-проект" oninput="syncClientForm()" />
+                </div>
+                <div class="field">
+                  <label>Ответственный менеджер</label>
+                  <input id="inputManagerName" placeholder="Кто ведёт проект" oninput="syncClientForm()" />
+                </div>
+                <div class="field">
+                  <label>Тип бизнеса</label>
+                  <select id="businessType" onchange="syncClientForm()">
+                    <option>B2B SaaS / AI-решение</option>
+                    <option>Услуги</option>
+                    <option>E-commerce</option>
+                    <option>Локальный бизнес</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Стадия</label>
+                  <select id="stage" onchange="syncClientForm()">
+                    <option>Первый запуск рекламы</option>
+                    <option>Есть трафик, мало заявок</option>
+                    <option>Есть заявки, слабые продажи</option>
+                    <option>Нужно масштабирование</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Средний чек</label>
+                  <select id="avgCheck" onchange="syncClientForm()">
+                    <option>до 5 000 ₽</option>
+                    <option>5 000–15 000 ₽</option>
+                    <option>15 000–50 000 ₽</option>
+                    <option>50 000–150 000 ₽</option>
+                    <option selected>150 000 ₽+</option>
+                    <option>сложно посчитать</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>География</label>
+                  <select id="geo" onchange="syncClientForm()">
+                    <option selected>Россия, крупные города</option>
+                    <option>Россия, вся страна</option>
+                    <option>Москва и Санкт-Петербург</option>
+                    <option>Один город / локальный бизнес</option>
+                    <option>Регионы РФ</option>
+                    <option>СНГ</option>
+                    <option>Международный рынок</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Рекламный бюджет / месяц</label>
+                  <select id="adBudget" onchange="updateBudgetPreview(); syncClientForm()">
+                    <option value="100000">100 000 ₽</option>
+                    <option value="200000">200 000 ₽</option>
+                    <option value="300000" selected>300 000 ₽</option>
+                    <option value="500000">500 000 ₽</option>
+                    <option value="700000">700 000 ₽</option>
+                    <option value="1000000">1 000 000 ₽</option>
+                    <option value="1500000">1 500 000 ₽</option>
+                    <option value="2000000">2 000 000 ₽+</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Расчёт работы команды</label>
+                  <input id="teamBudgetPreview" value="120 000 ₽" readonly />
+                </div>
+                <div class="field full">
+                  <label>Главная цель</label>
+                  <textarea id="goal" oninput="syncClientForm()">Получать заявки на разбор AI-сценария и пилотное внедрение российского AI-решения для бизнеса.</textarea>
+                </div>
+              </div>
+              <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn" id="generateBtn" onclick="generatePlan()">Сгенерировать план</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <h3>Что система выдаёт на выходе</h3>
+              <div class="steps-grid">
+                <div class="step-card"><b>Каналы</b><span>Приоритет, бюджет, этап запуска, KPI.</span></div>
+                <div class="step-card"><b>Roadmap</b><span>План на 14, 30 и 90 дней.</span></div>
+                <div class="step-card"><b>Команда</b><span>Роли, задачи, загрузка и стоимость.</span></div>
+                <div class="step-card"><b>Аналитика</b><span>Цели, события, CRM, отчётность.</span></div>
+                <div class="step-card"><b>Офферы</b><span>Сегменты, боли, УТП, CTA.</span></div>
+                <div class="step-card"><b>Креативы</b><span>Идеи объявлений, баннеров и лендинга.</span></div>
+                <div class="step-card"><b>Риски</b><span>Слабые места до запуска бюджета.</span></div>
+                <div class="step-card"><b>Регламенты</b><span>Как команда должна вести проект.</span></div>
+              </div>
+              <div class="note" id="generatedNote">После генерации здесь появится краткая логика проекта.</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="3">
+          <div class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Каналы и этапы внутри системы</h2>
+                <p>Нажмите на канал. Справа откроется детальная карточка: этапы, задачи, KPI, бюджеты и риски.</p>
+              </div>
+              <span class="badge blue">Interactive channels</span>
+            </div>
+
+            <div class="channel-workspace">
+<div class="channel-list" id="channelList"></div>
+
+              <div class="channel-detail-card" id="channelDetail"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="4">
+          <div class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Автоматизация воронки</h2>
+                <p>Проект должен показывать клиенту не только рекламу, а всю цепочку: от первого касания до продажи и повторного дожима.</p>
+              </div>
+              <span class="badge blue">Funnel OS</span>
+            </div>
+            <div class="automation-map">
+              <div class="auto-node"><b>Трафик</b><span>Яндекс, VK, Telegram, SEO, Авито, карты, партнёрки.</span></div>
+              <div class="auto-node"><b>Посадочная</b><span>Лендинг, квиз, лид-форма, чат-бот, аудит.</span></div>
+              <div class="auto-node"><b>Лид</b><span>Форма, звонок, сообщение, бриф, заявка на разбор.</span></div>
+              <div class="auto-node"><b>CRM</b><span>Статусы, источник, UTM, менеджер, следующий шаг.</span></div>
+              <div class="auto-node"><b>Дожим</b><span>Email, Telegram, ретаргетинг, повторные касания.</span></div>
+              <div class="auto-node"><b>Продажа</b><span>Демо, КП, договор, пилот, внедрение, отчёт.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="5">
+          <div class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Roadmap 14 / 30 / 90 дней</h2>
+                <p>Сначала строим фундамент, потом тестируем гипотезы, потом масштабируем только то, что доказало эффективность.</p>
+              </div>
+            </div>
+            <div class="roadmap" id="dynamicRoadmap"></div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="6">
+          <div class="panel">
+            <div class="section-head">
+              <div>
+                <h2>Бюджеты и экономика</h2>
+                <p>Внутри SaaS обязательно разделяем медиабюджет, работу команды и ожидаемые KPI.</p>
+              </div>
+              <span class="badge warn">Finance model</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Направление</th>
+                    <th>Что входит</th>
+                    <th>Минимальный тест</th>
+                    <th>Рабочий месяц</th>
+                    <th>Главный KPI</th>
+                  </tr>
+                </thead>
+                <tbody id="dynamicBudgetRows"></tbody>
+              </table>
+            </div>
+            <div class="budget-guidance">
+              <div class="guidance-card">
+                <b>Почему нужен такой бюджет</b>
+                <span>Бюджет должен дать достаточно данных для выводов: проверить несколько аудиторий, офферов, креативов и посадочных. Если денег хватает только на 1–2 связки, система не сможет честно понять, канал не работает или просто гипотеза была слабой.</span>
+              </div>
+              <div class="guidance-card">
+                <b>Когда канал не запускать</b>
+                <span>Не запускаем платный трафик, если нет понятного оффера, посадочной страницы, формы заявки, аналитики, ответственного за обработку лидов и минимального понимания экономики: допустимый CPL, CAC, маржа, средний чек.</span>
+              </div>
+              <div class="guidance-card">
+                <b>Риски до старта</b>
+                <span>Слабый сайт, отсутствие CRM, не настроены цели Метрики, нет UTM, медленная обработка заявок, нет кейсов и отзывов, нет скриптов продаж, маленький бюджет для выбранного количества каналов.</span>
+              </div>
+              <div class="guidance-card">
+                <b>Как читать бюджет</b>
+                <span>Рекламный бюджет — это деньги на показы, клики и размещения. Работа команды считается отдельно: стратегия, аналитика, креативы, настройка, оптимизация, отчёты и управление проектом.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" data-screen="7">
+          <div class="final-stack">
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>Команда и роли</h2>
+                  <p>Этот блок нужен для внутренней работы агентства: кто отвечает за стратегию, запуск, аналитику, креативы, CRM и контроль проекта.</p>
+                </div>
+                <span class="badge blue">Team model</span>
+              </div>
+              <div class="team-grid">
+                <div class="role-card"><b>Стратег / маркетолог</b><span>Позиционирование, каналы, KPI, гипотезы, контроль логики.</span></div>
+                <div class="role-card"><b>Performance</b><span>Яндекс, VK, ретаргетинг, ставки, оптимизация.</span></div>
+                <div class="role-card"><b>Аналитик</b><span>Метрика, CRM, отчёты, экономика лида и продажи.</span></div>
+                <div class="role-card"><b>Копирайтер</b><span>Офферы, объявления, посты, письма, скрипты.</span></div>
+                <div class="role-card"><b>Дизайнер</b><span>Креативы, лендинг, визуальная система и баннеры.</span></div>
+                <div class="role-card"><b>SEO-специалист</b><span>Семантика, структура, статьи, индексация.</span></div>
+                <div class="role-card"><b>CRM-специалист</b><span>Автоматизация, интеграции, воронки, статусы.</span></div>
+                <div class="role-card"><b>Project manager</b><span>Сроки, задачи, созвоны, контроль исполнения.</span></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="section-head">
+                <div>
+                  <h2>Форма для работы команды</h2>
+                  <p>Финальный экран собирает проект в рабочую форму: вводные, бюджет, стоимость команды, задачи, KPI и риски. После заполнения данные можно отправить в Google Таблицу.</p>
+                </div>
+                <span class="badge warn">Client workform</span>
+              </div>
+
+              <div class="client-summary-grid">
+                <div class="summary-card">
+                  <b>Рекламный бюджет</b>
+                  <span id="finalAdBudget">300 000 ₽ / месяц</span>
+                </div>
+                <div class="summary-card">
+                  <b>Работа команды</b>
+                  <span id="finalTeamBudget">120 000 ₽ / месяц</span>
+                </div>
+
+                <div class="summary-card">
+                  <b>Итого плановый бюджет</b>
+                  <span id="finalTotalBudget">420 000 ₽ / месяц</span>
+                </div>
+              </div>
+
+              <div class="client-summary-grid" id="dynamicFinalChannels" style="margin-top:16px"></div>
+              <form class="team-form" id="teamForm" onsubmit="submitTeamForm(event)">
+                <div class="form-grid">
+                  <div class="field">
+                    <label>Название клиента / проекта</label>
+                    <input id="clientName" placeholder="Например: ООО Ромашка / AI-проект" />
+                  </div>
+                  <div class="field">
+                    <label>Ответственный менеджер</label>
+                    <input id="managerName" placeholder="Кто ведёт проект" />
+                  </div>
+                  <div class="field">
+                    <label>Статус проекта</label>
+                    <select id="projectStatus">
+                      <option>Новый проект</option>
+                      <option>На аудите</option>
+                      <option>Готовим запуск</option>
+                      <option>В работе</option>
+                      <option>Нужна доработка вводных</option>
+                    </select>
+                  </div>
+                  <div class="field full">
+                    <label>Краткое описание проекта</label>
+                    <textarea id="projectSummary">Получать заявки на разбор AI-сценария и пилотное внедрение российского AI-решения для бизнеса.</textarea>
+                  </div>
+                  <div class="field full">
+                    <label>Задачи для команды на первые 14 дней</label>
+                    <textarea id="teamTasks">1. Провести брифинг клиента.
+2. Проверить сайт, формы, CRM, Метрику и GTM.
+3. Собрать офферы и сегменты ЦА.
+4. Подготовить рекламные гипотезы.
+5. Запустить первичные тесты каналов.</textarea>
+                  </div>
+                  <div class="field full">
+                    <label>KPI для контроля</label>
+                    <textarea id="projectKpi">CPL, CAC, качество заявок, конверсия сайта, скорость обработки лидов, конверсия в продажу, ROMI.</textarea>
+                  </div>
+                  <div class="field full">
+                    <label>Риски проекта</label>
+                    <textarea id="projectRisks">Слабая посадочная, нет полной аналитики, нет CRM-дисциплины, медленная обработка лидов, недостаточно доверия для высокого чека.</textarea>
+                  </div>
+                </div>
+
+                <div class="client-summary-grid" style="margin-top:16px">
+                  <div class="summary-card">
+                    <b>1. База перед запуском</b>
+                    <span>Сайт / посадочная, Метрика, GTM, CRM, формы, телефония, UTM, офферы.</span>
+                  </div>
+                  <div class="summary-card">
+                    <b>2. Первые каналы</b>
+                    <span>Яндекс Директ, VK Ads, Telegram-тесты, Авито или геосервисы по типу бизнеса.</span>
+                  </div>
+                  <div class="summary-card">
+                    <b>3. Доверие и дожим</b>
+                    <span>Кейсы, отзывы, ретаргетинг, email / CRM, контент, повторные касания.</span>
+                  </div>
+                  <div class="summary-card">
+                    <b>4. KPI проекта</b>
+                    <span>CPL, CAC, качество заявок, конверсия в продажу, ROMI, скорость обработки лидов.</span>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
+                  <button class="btn" type="submit">Отправить в Google Таблицу</button>
+                </div>
+
+                <div class="note" id="submitStatus">Данные будут отправлены в рабочую Google Таблицу агентства.</div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <button class="btn secondary" id="prevBtn" onclick="prevStep()">← Назад</button>
+        <div class="footer-hint" id="footerHint">Показывается только текущий этап</div>
+        <button class="btn" id="nextBtn" onclick="nextStep()">Далее →</button>
+      </footer>
+    </main>
+  </div>
+
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-card">
+      <div class="loader-ring"></div>
+      <div class="loading-title">Собираем маркетинговую систему</div>
+      <div class="loading-text">Анализируем проект, чек, географию, каналы, бюджет и команду. Это займёт 5 секунд.</div>
+      <div class="loading-steps">
+        <div class="loading-step">1. Проверяем вводные проекта и стадию бизнеса</div>
+        <div class="loading-step">2. Подбираем каналы и очередность запуска</div>
+        <div class="loading-step">3. Считаем рекламный бюджет и работу команды</div>
+        <div class="loading-step">4. Формируем roadmap и KPI для контроля</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const steps = [
+      "01 · Обзор продукта",
+      "02 · Логика системы",
+      "03 · Генератор плана",
+      "04 · Каналы и KPI",
+      "05 · Воронка и CRM",
+      "06 · Roadmap",
+      "07 · Бюджеты",
+      "08 · Команда и итог"
+    ];
+
+    let currentStep = 0;
+    let planGenerated = false;
+    let planGenerating = false;
+    const screens = [...document.querySelectorAll(".screen")];
+    const navItems = [...document.querySelectorAll(".nav-item")];
+
+    function goStep(index){
+      currentStep = Math.max(0, Math.min(steps.length - 1, index));
+      screens.forEach((s,i)=>s.classList.toggle("active", i === currentStep));
+      navItems.forEach((n,i)=>n.classList.toggle("active", i === currentStep));
+      const pct = Math.round(((currentStep + 1) / steps.length) * 100);
+      document.getElementById("stepName").textContent = steps[currentStep];
+      document.getElementById("stepPercent").textContent = pct + "%";
+      document.getElementById("progressFill").style.width = pct + "%";
+      document.getElementById("footerHint").textContent = currentStep === steps.length - 1 ? "Финальный этап" : "Показывается только текущий этап";
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      if(prevBtn) prevBtn.disabled = currentStep === 0;
+      if(nextBtn){
+        nextBtn.disabled = currentStep === steps.length - 1;
+        nextBtn.textContent = currentStep === steps.length - 1 ? "Готово" : "Далее →";
+      }
+      localStorage.setItem("agencyOSStep", currentStep);
+    }
+
+    function nextStep(){
+      if(currentStep === 2){
+        const hint = document.getElementById("footerHint");
+
+        if(planGenerating){
+          hint.innerHTML = '<span class="locked-hint">Подождите: система собирает план. Загрузка длится 5 секунд.</span>';
+          return;
+        }
+
+        hint.innerHTML = '<span class="locked-hint">С этого этапа дальше можно перейти только через кнопку «Сгенерировать план».</span>';
+
+        const genBtn = document.getElementById("generateBtn");
+        if(genBtn){
+          genBtn.style.boxShadow = "0 0 0 5px rgba(216,255,62,.14), 0 18px 50px rgba(216,255,62,.22)";
+          setTimeout(()=>genBtn.style.boxShadow = "", 900);
+        }
+        return;
+      }
+
+      goStep(currentStep + 1);
+    }
+    function prevStep(){ goStep(currentStep - 1); }
+
+    // Боковое меню — только индикатор этапов. Переключение вручную отключено.
+    navItems.forEach((item) => {
+      item.addEventListener("click", (event) => {
+        event.preventDefault();
+        const hint = document.getElementById("footerHint");
+        hint.innerHTML = '<span class="locked-hint">Этапы проходятся только по кнопке «Далее» после выполнения обязательных действий.</span>';
+        setTimeout(()=>hint.textContent = currentStep === steps.length - 1 ? "Финальный этап" : "Показывается только текущий этап", 1700);
+      });
+    });
+    document.querySelectorAll('.side-link[href="#"]').forEach(link => {
+      link.addEventListener('click', event => event.preventDefault());
+    });
+
+    function generatePlan(){
+      if(planGenerating) return;
+
+      planGenerated = false;
+      planGenerating = true;
+
+      const genBtn = document.getElementById("generateBtn");
+      if(genBtn){
+        genBtn.disabled = true;
+        genBtn.textContent = "Генерируем план...";
+      }
+
+      const type = document.getElementById("businessType").value;
+      const stage = document.getElementById("stage").value;
+      const check = document.getElementById("avgCheck").value;
+      const geo = document.getElementById("geo").value;
+      const goal = document.getElementById("goal").value;
+      const adBudget = Number(document.getElementById("adBudget").value || 0);
+      const teamBudget = calculateTeamBudget(adBudget);
+      syncClientForm();
+      const overlay = document.getElementById("loadingOverlay");
+
+      if(overlay) overlay.classList.add("active");
+
+      setTimeout(() => {
+        document.getElementById("generatedNote").innerHTML =
+          `<b>Система собрала вводные:</b><br>
+          Тип бизнеса: ${type}. Стадия: ${stage}. Средний чек: ${check}. География: ${geo}.<br>
+          Рекламный бюджет: ${formatRub(adBudget)} / месяц. Работа команды: ${formatRub(teamBudget)} / месяц.<br>
+          Основная цель: ${goal}<br><br>
+          <b>Рекомендация:</b> сначала проверить сайт, аналитику, CRM и оффер, затем запускать Яндекс Директ, VK Ads и Telegram-тесты. Для высокого чека обязательно добавить кейсы, ретаргетинг, экспертный контент и CRM-дожим.`;
+
+        updateBudgetPreview();
+        syncClientForm();
+        syncClientForm();
+
+        planGenerated = true;
+        planGenerating = false;
+
+        const genBtnDone = document.getElementById("generateBtn");
+        if(genBtnDone){
+          genBtnDone.disabled = false;
+          genBtnDone.textContent = "План сгенерирован";
+        }
+
+        saveState();
+        if(overlay) overlay.classList.remove("active");
+        goStep(3);
+      }, 5000);
+    }
+
+    function saveState(){
+      const data = {
+        currentStep,
+        inputClientName: document.getElementById("inputClientName")?.value,
+        inputManagerName: document.getElementById("inputManagerName")?.value,
+        businessType: document.getElementById("businessType")?.value,
+        stage: document.getElementById("stage")?.value,
+        avgCheck: document.getElementById("avgCheck")?.value,
+        geo: document.getElementById("geo")?.value,
+        adBudget: document.getElementById("adBudget")?.value,
+        goal: document.getElementById("goal")?.value,
+        planGenerated
+      };
+      localStorage.setItem("agencyOSData", JSON.stringify(data));
+      document.getElementById("footerHint").textContent = "Сохранено в браузере";
+      setTimeout(()=>document.getElementById("footerHint").textContent = currentStep === steps.length - 1 ? "Финальный этап" : "Показывается только текущий этап", 1400);
+    }
+
+    function loadState(){
+      try{
+        const data = JSON.parse(localStorage.getItem("agencyOSData") || "{}");
+        if(data.inputClientName) document.getElementById("inputClientName").value = data.inputClientName;
+        if(data.inputManagerName) document.getElementById("inputManagerName").value = data.inputManagerName;
+        if(data.businessType) document.getElementById("businessType").value = data.businessType;
+        if(data.stage) document.getElementById("stage").value = data.stage;
+        if(data.avgCheck) document.getElementById("avgCheck").value = data.avgCheck;
+        if(data.geo) document.getElementById("geo").value = data.geo;
+        if(data.adBudget) document.getElementById("adBudget").value = data.adBudget;
+        if(data.goal) document.getElementById("goal").value = data.goal;
+        updateBudgetPreview();
+        syncClientForm();
+        planGenerated = Boolean(data.planGenerated);
+        planGenerating = false;
+        const genBtn = document.getElementById("generateBtn");
+        if(genBtn && planGenerated){
+          genBtn.disabled = false;
+          genBtn.textContent = "План сгенерирован";
+        }
+        const savedStep = Number(localStorage.getItem("agencyOSStep") || data.currentStep || 0);
+        const safeStep = (!planGenerated && savedStep > 2) ? 2 : savedStep;
+        goStep(Number.isFinite(safeStep) ? safeStep : 0);
+      }catch(e){ goStep(0); }
+    }
+
+    function resetState(){
+      localStorage.removeItem("agencyOSData");
+      localStorage.removeItem("agencyOSStep");
+      const inputClientName = document.getElementById("inputClientName");
+      const inputManagerName = document.getElementById("inputManagerName");
+      const businessType = document.getElementById("businessType");
+      const stage = document.getElementById("stage");
+      const avgCheck = document.getElementById("avgCheck");
+      const geo = document.getElementById("geo");
+      const goal = document.getElementById("goal");
+      if(inputClientName) inputClientName.value = "";
+      if(inputManagerName) inputManagerName.value = "";
+      if(businessType) businessType.value = "B2B SaaS / AI-решение";
+      if(stage) stage.value = "Первый запуск рекламы";
+      if(avgCheck) avgCheck.value = "150 000 ₽+";
+      const adBudget = document.getElementById("adBudget");
+      if(geo) geo.value = "Россия, крупные города";
+      if(adBudget) adBudget.value = "300000";
+      if(goal) goal.value = "Получать заявки на разбор AI-сценария и пилотное внедрение российского AI-решения для бизнеса.";
+      updateBudgetPreview();
+      const note = document.getElementById("generatedNote");
+      if(note) note.textContent = "После генерации здесь появится краткая логика проекта.";
+      planGenerated = false;
+      planGenerating = false;
+      const genBtn = document.getElementById("generateBtn");
+      if(genBtn){
+        genBtn.disabled = false;
+        genBtn.textContent = "Сгенерировать план";
+      }
+      goStep(0);
+    }
+
+
+
+    function formatRub(value){
+      return new Intl.NumberFormat("ru-RU").format(Math.round(Number(value) || 0)) + " ₽";
+    }
+
+    function calculateTeamBudget(adBudget){
+      return Math.max(Math.round((Number(adBudget) || 0) * 0.3), 120000);
+    }
+
+    function updateBudgetPreview(){
+      const adBudgetEl = document.getElementById("adBudget");
+      if(!adBudgetEl) return;
+
+      const adBudget = Number(adBudgetEl.value || 0);
+      const teamBudget = calculateTeamBudget(adBudget);
+      const total = adBudget + teamBudget;
+
+      const preview = document.getElementById("teamBudgetPreview");
+      if(preview) preview.value = formatRub(teamBudget);
+
+      const finalAdBudget = document.getElementById("finalAdBudget");
+      const finalTeamBudget = document.getElementById("finalTeamBudget");
+      const finalTotalBudget = document.getElementById("finalTotalBudget");
+
+      if(finalAdBudget) finalAdBudget.textContent = formatRub(adBudget) + " / месяц";
+      if(finalTeamBudget) finalTeamBudget.textContent = formatRub(teamBudget) + " / месяц";
+      if(finalTotalBudget) finalTotalBudget.textContent = formatRub(total) + " / месяц";
+    }
+
+
+    function getProjectData(){
+      return {
+        clientName: document.getElementById("inputClientName")?.value?.trim() || "",
+        managerName: document.getElementById("inputManagerName")?.value?.trim() || "",
+        businessType: document.getElementById("businessType")?.value || "",
+        stage: document.getElementById("stage")?.value || "",
+        avgCheck: document.getElementById("avgCheck")?.value || "",
+        geo: document.getElementById("geo")?.value || "",
+        goal: document.getElementById("goal")?.value || "",
+        adBudget: Number(document.getElementById("adBudget")?.value || 0)
+      };
+    }
+
+    function buildProjectSummary(data){
+      const teamBudget = calculateTeamBudget(data.adBudget);
+      return [
+        `Проект: ${data.clientName || "не указано"}.`,
+        `Тип бизнеса: ${data.businessType}.`,
+        `Стадия: ${data.stage}.`,
+        `Средний чек: ${data.avgCheck}.`,
+        `География: ${data.geo}.`,
+        `Цель: ${data.goal}`,
+        `Рекламный бюджет: ${formatRub(data.adBudget)} / месяц.`,
+        `Работа команды: ${formatRub(teamBudget)} / месяц.`
+      ].join("\\n");
+    }
+
+    function buildTeamTasks(data){
+      const tasks = [
+        "1. Провести брифинг клиента и зафиксировать бизнес-цели, приоритетные продукты, маржу и ограничения.",
+        "2. Проверить сайт / посадочную страницу, формы заявок, телефонию, CRM, Метрику, GTM и UTM-разметку.",
+        "3. Собрать карту целевой аудитории: ЛПР, боли, возражения, критерии выбора, конкуренты и отзывы.",
+        "4. Подготовить офферы и рекламные гипотезы под выбранную стадию проекта.",
+        "5. Распределить рекламный бюджет по каналам: быстрый спрос, прогрев, ретаргетинг и долгосрочный рост."
+      ];
+
+      if(data.businessType.includes("B2B") || data.avgCheck.includes("150 000")){
+        tasks.push("6. Добавить блок доверия: кейсы, экспертный контент, отзывы, демонстрация процесса, разбор сценария и CRM-дожим.");
+        tasks.push("7. Настроить ретаргетинг и цепочку повторных касаний для длинного цикла сделки.");
+      }
+
+      if(data.stage.includes("Первый запуск")){
+        tasks.push("8. Запустить тестовые кампании в Яндекс Директ, VK Ads и Telegram с ограниченным бюджетом на проверку гипотез.");
+      } else if(data.stage.includes("мало заявок")){
+        tasks.push("8. Провести аудит текущего трафика, посадочных страниц и конверсии, затем перераспределить бюджет в рабочие связки.");
+      } else if(data.stage.includes("слабые продажи")){
+        tasks.push("8. Проверить качество лидов, скрипты продаж, скорость обработки, статусы CRM и причины отказов.");
+      } else if(data.stage.includes("масштабирование")){
+        tasks.push("8. Масштабировать связки с подтверждённым CPL/CAC и добавить новые сегменты аудитории.");
+      }
+
+      tasks.push("9. Сформировать еженедельный отчёт: расход, заявки, CPL, квалификация, продажи, выводы и задачи следующего спринта.");
+
+      return tasks.join("\\n");
+    }
+
+    function buildProjectKpi(data){
+      const base = [
+        "CPL — стоимость заявки",
+        "CAC — стоимость привлечения клиента",
+        "CTR рекламных объявлений",
+        "Конверсия сайта / формы / звонка",
+        "Качество заявок и доля целевых обращений",
+        "Скорость обработки лидов менеджерами",
+        "Конверсия из лида в продажу",
+        "ROMI / окупаемость маркетинга"
+      ];
+
+      if(data.businessType.includes("Локальный")){
+        base.push("Действия в карточках: звонки, маршруты, переходы, отзывы.");
+      }
+
+      if(data.businessType.includes("E-commerce")){
+        base.push("Средний чек, добавления в корзину, покупки, стоимость заказа.");
+      }
+
+      return base.join("\\n");
+    }
+
+    function buildProjectRisks(data){
+      const risks = [
+        "Слабая посадочная страница или непонятный оффер.",
+        "Нет полной аналитики: Метрика, GTM, цели, CRM, UTM.",
+        "Нет быстрой обработки заявок и ответственного за лиды.",
+        "Недостаточно доверия: кейсы, отзывы, гарантии процесса, понятная экспертиза.",
+        "Слишком маленький рекламный бюджет для проверки нескольких каналов.",
+        "Нет единого отчёта по источникам, заявкам и продажам."
+      ];
+
+      if(data.avgCheck.includes("150 000") || data.avgCheck.includes("50 000")){
+        risks.push("Высокий чек редко продаётся в одно касание — нужен прогрев, ретаргетинг и CRM-дожим.");
+      }
+
+      if(data.stage.includes("Первый запуск")){
+        risks.push("На первом запуске нельзя масштабировать бюджет до проверки гипотез и качества заявок.");
+      }
+
+      return risks.join("\\n");
+    }
+
+    function buildProjectStatus(data){
+      if(data.stage.includes("Первый запуск")) return "Готовим запуск";
+      if(data.stage.includes("мало заявок")) return "На аудите";
+      if(data.stage.includes("слабые продажи")) return "Нужна доработка вводных";
+      if(data.stage.includes("масштабирование")) return "В работе";
+      return "Новый проект";
+    }
+
+    function syncClientForm(){
+      const data = getProjectData();
+      const teamBudget = calculateTeamBudget(data.adBudget);
+
+      const clientName = document.getElementById("clientName");
+      const managerName = document.getElementById("managerName");
+      const projectStatus = document.getElementById("projectStatus");
+      const projectSummary = document.getElementById("projectSummary");
+      const teamTasks = document.getElementById("teamTasks");
+      const projectKpi = document.getElementById("projectKpi");
+      const projectRisks = document.getElementById("projectRisks");
+
+      if(clientName && !clientName.dataset.edited) clientName.value = data.clientName;
+      if(managerName && !managerName.dataset.edited) managerName.value = data.managerName;
+      if(projectStatus) projectStatus.value = buildProjectStatus(data);
+      if(projectSummary) projectSummary.value = buildProjectSummary(data);
+      if(teamTasks) teamTasks.value = buildTeamTasks(data);
+      if(projectKpi) projectKpi.value = buildProjectKpi(data);
+      if(projectRisks) projectRisks.value = buildProjectRisks(data);
+
+      const finalAdBudget = document.getElementById("finalAdBudget");
+      const finalTeamBudget = document.getElementById("finalTeamBudget");
+      const finalTotalBudget = document.getElementById("finalTotalBudget");
+
+      if(finalAdBudget) finalAdBudget.textContent = formatRub(data.adBudget) + " / месяц";
+      if(finalTeamBudget) finalTeamBudget.textContent = formatRub(teamBudget) + " / месяц";
+      if(finalTotalBudget) finalTotalBudget.textContent = formatRub(data.adBudget + teamBudget) + " / месяц";
+    }
+
+    function markManualEdits(){
+      ["clientName", "managerName"].forEach(id => {
+        const el = document.getElementById(id);
+        if(el){
+          el.addEventListener("input", () => {
+            el.dataset.edited = "true";
+          });
+        }
+      });
+    }
+
+    function collectTeamFormData(){
+      const adBudget = Number(document.getElementById("adBudget")?.value || 0);
+      const teamBudget = calculateTeamBudget(adBudget);
+
+      return {
+        timestamp: new Date().toLocaleString("ru-RU"),
+        clientName: document.getElementById("clientName")?.value || "",
+        managerName: document.getElementById("managerName")?.value || "",
+        projectStatus: document.getElementById("projectStatus")?.value || "",
+        businessType: document.getElementById("businessType")?.value || "",
+        stage: document.getElementById("stage")?.value || "",
+        avgCheck: document.getElementById("avgCheck")?.value || "",
+        geo: document.getElementById("geo")?.value || "",
+        adBudget: formatRub(adBudget),
+        teamBudget: formatRub(teamBudget),
+        totalBudget: formatRub(adBudget + teamBudget),
+        goal: document.getElementById("goal")?.value || "",
+        projectSummary: document.getElementById("projectSummary")?.value || "",
+        teamTasks: document.getElementById("teamTasks")?.value || "",
+        projectKpi: document.getElementById("projectKpi")?.value || "",
+        projectRisks: document.getElementById("projectRisks")?.value || ""
+      };
+    }
+
+    async function submitTeamForm(event){
+      event.preventDefault();
+
+      const status = document.getElementById("submitStatus");
+      const url = "https://script.google.com/macros/s/AKfycbx0Rs4zt4vv8aEuBEVIL3h8tQaV_LL3Fm-lwXDtrOs9yrc0xA9o_88OmkIo85Q6X3pUAg/exec";
+
+      const payload = collectTeamFormData();
+      status.textContent = "Отправляем данные в Google Таблицу...";
+
+      try{
+        await fetch(url, {
+          method: "POST",
+          mode: "no-cors",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(payload)
+        });
+
+        status.textContent = "Данные отправлены в Google Таблицу. Строка должна появиться в рабочем листе агентства.";
+        status.style.borderColor = "rgba(105,240,174,.55)";
+      }catch(error){
+        status.textContent = "Не удалось отправить данные. Проверьте Apps Script URL и доступы веб-приложения.";
+        status.style.borderColor = "rgba(255,107,129,.55)";
+      }
+    }
+
+    function copyTeamForm(){
+      const data = collectTeamFormData();
+      const text = Object.entries(data).map(([key,value]) => `${key}: ${value}`).join("\\n\\n");
+      navigator.clipboard.writeText(text);
+      const status = document.getElementById("submitStatus");
+      status.textContent = "Форма скопирована в буфер обмена.";
+    }
+
+
+    const channelMeta = {
+      direct: { icon:"Я", title:"Яндекс Директ", short:"Поиск, РСЯ, ретаргетинг, Мастер кампаний", badge:"P1", badgeClass:"" },
+      vk: { icon:"VK", title:"VK Ads", short:"Холодные сегменты, лид-формы, квизы, Senler", badge:"P1", badgeClass:"blue" },
+      telegram: { icon:"TG", title:"Telegram", short:"Посевы, Telegram Ads, нативные посты", badge:"P2", badgeClass:"purple" },
+      seo: { icon:"SEO", title:"SEO и контент", short:"Страницы услуг, статьи, FAQ, кейсы", badge:"Long", badgeClass:"warn" },
+      crm: { icon:"CRM", title:"CRM и ретаргетинг", short:"Дожим, автоворонки, email, Telegram, статусы", badge:"Core", badgeClass:"" },
+      avito: { icon:"AV", title:"Авито / классифайды", short:"Быстрый тест спроса и упаковки услуги", badge:"Test", badgeClass:"blue" },
+      maps: { icon:"MAP", title:"Яндекс Карты / 2ГИС", short:"Локальный спрос, отзывы, карточки, маршруты", badge:"Local", badgeClass:"purple" }
+    };
+
+    function getRecommendedChannelKeys(data = getProjectData()){
+      const keys = new Set();
+
+      const businessType = (data.businessType || "").toLowerCase();
+      const stage = (data.stage || "").toLowerCase();
+      const avgCheck = (data.avgCheck || "").toLowerCase();
+      const geo = (data.geo || "").toLowerCase();
+
+      const isB2B = businessType.includes("b2b") || businessType.includes("ai") || businessType.includes("saas");
+      const isServices = businessType.includes("услуг");
+      const isEcommerce = businessType.includes("e-commerce") || businessType.includes("товар");
+      const isLocalBusiness = businessType.includes("локаль");
+      const isLocalGeo =
+        geo.includes("один город") ||
+        geo.includes("локаль") ||
+        geo.includes("регионы") ||
+        geo.includes("москва") ||
+        geo.includes("санкт") ||
+        geo.includes("крупные города");
+
+      const isHighTicket =
+        avgCheck.includes("150 000") ||
+        avgCheck.includes("50 000") ||
+        avgCheck.includes("сложно");
+
+      const isLowTicket =
+        avgCheck.includes("до 5 000") ||
+        avgCheck.includes("5 000–15 000");
+
+      // База: без CRM/аналитики нельзя нормально управлять трафиком
+      keys.add("crm");
+
+      // Тип бизнеса
+      if(isB2B){
+        keys.add("direct");
+        keys.add("vk");
+        keys.add("telegram");
+        keys.add("seo");
+      }
+
+      if(isServices){
+        keys.add("direct");
+        keys.add("vk");
+        keys.add("avito");
+        keys.add("maps");
+        keys.add("seo");
+      }
+
+      if(isEcommerce){
+        keys.add("direct");
+        keys.add("vk");
+        keys.add("seo");
+        keys.add("crm");
+      }
+
+      if(isLocalBusiness){
+        keys.add("maps");
+        keys.add("avito");
+        keys.add("direct");
+        keys.add("vk");
+      }
+
+      // География. ВАЖНО: если проект работает по одному городу, регионам, Москве/СПб или крупным городам,
+      // карты должны быть в списке, особенно для услуг.
+      if(isLocalGeo){
+        keys.add("maps");
+      }
+
+      if(isLocalGeo && (isServices || isLocalBusiness)){
+        keys.add("avito");
+      }
+
+      // Стадия проекта
+      if(stage.includes("первый запуск")){
+        keys.add("direct");
+        keys.add("vk");
+        keys.add("telegram");
+      }
+
+      if(stage.includes("мало заявок")){
+        keys.add("direct");
+        keys.add("vk");
+        keys.add("seo");
+      }
+
+      if(stage.includes("слабые продажи")){
+        keys.add("crm");
+        keys.add("telegram");
+        keys.add("seo");
+      }
+
+      if(stage.includes("масштабирование")){
+        keys.add("direct");
+        keys.add("vk");
+        keys.add("telegram");
+        keys.add("seo");
+        keys.add("crm");
+      }
+
+      // Средний чек
+      if(isHighTicket){
+        keys.add("crm");
+        keys.add("telegram");
+        keys.add("seo");
+      }
+
+      if(isLowTicket){
+        keys.add("vk");
+        keys.add("avito");
+        keys.add("direct");
+      }
+
+      // Контрольное правило:
+      // услуги + локальность = карты обязательно.
+      if(isServices && (isLocalGeo || isLocalBusiness)){
+        keys.add("maps");
+      }
+
+      // Порядок показа, чтобы каналы не прыгали хаотично
+      const order = ["crm", "direct", "vk", "telegram", "avito", "maps", "seo"];
+      return order.filter(key => keys.has(key));
+    }
+
+    function renderDynamicChannels(keys = getRecommendedChannelKeys()){
+      const list = document.getElementById("channelList");
+      if(!list) return;
+
+      list.innerHTML = keys.map((key, index) => {
+        const meta = channelMeta[key];
+        return `
+          <button class="channel-row ${index === 0 ? "active" : ""}" data-channel="${key}">
+            <div class="channel-dot">${meta.icon}</div>
+            <div><strong>${meta.title}</strong><span>${meta.short}</span></div>
+            <span class="badge ${meta.badgeClass}">${meta.badge}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-channel]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-channel]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderChannelDetail(btn.dataset.channel);
+        });
+      });
+
+      renderChannelDetail(keys[0] || "direct");
+    }
+
+    function buildDynamicRoadmap(keys = getRecommendedChannelKeys(), data = getProjectData()){
+      const channelNames = keys.map(k => channelMeta[k]?.title).filter(Boolean);
+
+      const foundation = [
+        "Провести брифинг клиента и зафиксировать бизнес-цели.",
+        "Проверить сайт / посадочную, формы, CRM, Метрику, GTM и UTM.",
+        "Собрать ЦА, конкурентов, отзывы, боли и критерии выбора.",
+        "Подготовить офферы и гипотезы под выбранные каналы."
+      ];
+
+      const firstTests = [
+        `Запустить первые каналы: ${channelNames.slice(0,4).join(", ")}.`,
+        "Проверить конверсию посадочной, формы, звонков и сообщений.",
+        "Собрать первые данные: расход, заявки, CPL, качество лидов.",
+        "Отключить слабые связки и усилить рабочие гипотезы."
+      ];
+
+      const scale = [
+        "Перераспределить бюджет в каналы с лучшим CPL/CAC.",
+        "Добавить ретаргетинг, CRM-дожим и повторные касания.",
+        "Расширить SEO/контент и доверительные материалы.",
+        "Сформировать регулярный отчёт по каналам, продажам и ROMI."
+      ];
+
+      if(data.avgCheck.includes("150 000") || data.avgCheck.includes("50 000")){
+        firstTests.push("Добавить кейсы, экспертный контент и прогрев для высокого чека.");
+        scale.push("Выстроить длинную воронку: первый контакт → разбор → КП → пилот.");
+      }
+
+      if(data.businessType.includes("Локальный")){
+        foundation.push("Проверить карточки Яндекс Карт и 2ГИС, фото, отзывы и прайс.");
+        firstTests.push("Запустить геосервисы и Авито как быстрый локальный спрос.");
+      }
+
+      const root = document.getElementById("dynamicRoadmap");
+      if(!root) return;
+
+      root.innerHTML = [
+        {day:"14", title:"Фундамент", text:"Подготовить проект к запуску без потери бюджета.", items:foundation},
+        {day:"30", title:"Первые тесты", text:"Получить данные по каналам и качеству лидов.", items:firstTests},
+        {day:"90", title:"Масштабирование", text:"Превратить успешные тесты в управляемую систему.", items:scale}
+      ].map(block => `
+        <div class="card road-card">
+          <div class="road-day">${block.day}</div>
+          <h3>${block.title}</h3>
+          <p>${block.text}</p>
+          <ul>${block.items.map(item => `<li>${item}</li>`).join("")}</ul>
+        </div>
+      `).join("");
+    }
+
+    function renderDynamicBudget(keys = getRecommendedChannelKeys()){
+      const budgetMap = {
+        direct: ["Яндекс Директ", "Поиск, РСЯ, ретаргетинг, семантика, минус-фразы, объявления", "80 000–150 000 ₽", "200 000–600 000 ₽", "CPL, качество заявок, CAC"],
+        vk: ["VK Ads", "Сегменты, креативы, лид-формы, квизы, сообщения, Senler", "50 000–100 000 ₽", "150 000–400 000 ₽", "CTR, CPL, цена квалифицированного лида"],
+        telegram: ["Telegram", "Посевы, Telegram Ads, нативные посты, UTM, отдельные офферы", "70 000–150 000 ₽", "200 000–700 000 ₽", "Цена диалога, цена заявки, конверсия в бриф"],
+        seo: ["SEO / контент", "Кластеры, страницы услуг, статьи, FAQ, кейсы, внутренняя перелинковка", "40 000–90 000 ₽", "120 000–350 000 ₽", "Индексация, видимость, заявки из органики"],
+        crm: ["CRM / аналитика", "GTM, Метрика, цели, CRM, статусы, отчёты, UTM", "30 000–80 000 ₽", "80 000–250 000 ₽", "Прозрачность воронки и конверсия в продажу"],
+        avito: ["Авито", "Объявления, упаковка, платное продвижение, скрипты обработки", "20 000–60 000 ₽", "60 000–180 000 ₽", "Просмотры, контакты, цена обращения"],
+        maps: ["Яндекс Карты / 2ГИС", "Карточки, отзывы, фото, прайс, публикации, геореклама", "20 000–70 000 ₽", "60 000–250 000 ₽", "Звонки, маршруты, действия, отзывы"]
+      };
+
+      const tbody = document.getElementById("dynamicBudgetRows");
+      if(!tbody) return;
+
+      tbody.innerHTML = keys.map(k => {
+        const r = budgetMap[k];
+        return `<tr>${r.map(cell => `<td>${cell}</td>`).join("")}</tr>`;
+      }).join("");
+    }
+
+    function renderFinalChannels(keys = getRecommendedChannelKeys()){
+      const root = document.getElementById("dynamicFinalChannels");
+      if(!root) return;
+
+      const data = getProjectData();
+      const names = keys.map(k => channelMeta[k]?.title).filter(Boolean);
+
+      root.innerHTML = `
+        <div class="summary-card">
+          <b>Рекомендуемые каналы</b>
+          <span>${names.join(", ")}</span>
+        </div>
+        <div class="summary-card">
+          <b>Почему такой набор</b>
+          <span>Тип бизнеса: ${data.businessType}. Стадия: ${data.stage}. Средний чек: ${data.avgCheck}. География: ${data.geo}.</span>
+        </div>
+      `;
+    }
+
+    function applyDynamicPlan(){
+      const data = getProjectData();
+      const keys = getRecommendedChannelKeys(data);
+      renderDynamicChannels(keys);
+      buildDynamicRoadmap(keys, data);
+      renderDynamicBudget(keys);
+      renderFinalChannels(keys);
+      syncClientForm();
+    }
+
+    const channelDetails = {
+      direct: {
+        title: "Яндекс Директ",
+        badge: "Priority 1",
+        desc: "Канал быстрого спроса: поиск, РСЯ, ретаргетинг, Мастер кампаний. Нужен, когда есть сформированный спрос и посадочная готова принимать трафик.",
+        steps: [
+          ["1. Погружение", "Бриф, маржинальность, приоритетные услуги, география, ЛПР и конкуренты."],
+          ["2. Аналитика", "GTM, Яндекс.Метрика, цели, формы, телефония, Callibri, CRM и UTM."],
+          ["3. Семантика", "Кластеры запросов, минус-фразы, горячий спрос, околоцелевые фразы."],
+          ["4. Объявления", "Заголовки до 56 символов, тексты до 81 символа, быстрые ссылки, уточнения."],
+          ["5. Запуск", "Поиск, РСЯ, ретаргетинг, тест стратегий и дневных ограничений."],
+          ["6. Оптимизация", "Чистка запросов, корректировки, составные цели, отключение слабых связок."],
+          ["7. Масштаб", "Увеличение бюджета по рабочим сегментам, новые группы, look-alike."],
+          ["8. Отчёт", "CPL, CAC, качество лидов, продажи, выводы и план следующего спринта."]
+        ],
+        kpi: ["CPL", "CAC", "CTR", "Конверсия сайта", "Качество заявок", "ROMI"],
+        budget: "Тест: 80 000–150 000 ₽. Рабочий месяц: 200 000–600 000 ₽. Команда: 70 000–180 000 ₽.",
+        risks: ["Нет аналитики", "Слабая посадочная", "Мало конверсий для обучения", "Медленная обработка заявок"]
+      },
+      vk: {
+        title: "VK Ads",
+        badge: "Performance",
+        desc: "Канал для холодной и тёплой аудитории: лид-формы, квизы, сообщения, ретаргетинг, look-alike и связки с Senler.",
+        steps: [
+          ["1. Анализ ЦА", "Сегменты по интересам, сообществам, должностям, географии и поведению."],
+          ["2. Офферы", "Формулировки под разные боли: выгода, аудит, разбор, консультация, быстрый старт."],
+          ["3. Креативы", "5–10 визуалов, 3–5 текстов, разные заходы и форматы."],
+          ["4. Воронка", "Лид-форма, квиз, сообщения, Senler, CRM и уведомления менеджеру."],
+          ["5. Запуск", "Тест аудиторий, креативов, плейсментов и целей."],
+          ["6. Оптимизация", "Отключение слабых связок, масштабирование лучших, ретаргетинг."],
+          ["7. Прогрев", "Контент, отзывы, кейсы, повторные касания."],
+          ["8. Отчёт", "CPL, цена квалифицированного лида, конверсия в диалог и продажу."]
+        ],
+        kpi: ["CTR", "CPL", "Цена диалога", "Квалификация лида", "Конверсия в продажу"],
+        budget: "Тест: 50 000–100 000 ₽. Рабочий месяц: 150 000–400 000 ₽. Команда: 60 000–160 000 ₽.",
+        risks: ["Слабые креативы", "Широкая аудитория", "Нет дожима", "Плохая обработка сообщений"]
+      },
+      telegram: {
+        title: "Telegram Ads и посевы",
+        badge: "Demand",
+        desc: "Канал для охвата, доверия и проверки спроса через Telegram Ads, закупы в каналах и нативные экспертные посты.",
+        steps: [
+          ["1. Подбор каналов", "Анализ ER, просмотров, тематики, качества аудитории, фрода и цены размещения."],
+          ["2. Оффер", "Нативный заход: проблема, кейс, разбор, аудит, лид-магнит."],
+          ["3. Материалы", "Посты, баннеры, UTM, отдельная посадочная или бот."],
+          ["4. Тест", "5–15 размещений, разные тематики и форматы."],
+          ["5. Аналитика", "Переходы, заявки, диалоги, стоимость подписчика/лида."],
+          ["6. Повтор", "Повторные закупы только в каналах, где были заявки или качественные диалоги."],
+          ["7. Прогрев", "Telegram-канал, бот, серия касаний, ретаргетинг."],
+          ["8. Отчёт", "Стоимость перехода, заявки, диалога и конверсии в продажу."]
+        ],
+        kpi: ["CPM", "Цена перехода", "Цена диалога", "Цена заявки", "Конверсия в бриф"],
+        budget: "Тест: 70 000–150 000 ₽. Рабочий месяц: 200 000–700 000 ₽. Команда: 50 000–140 000 ₽.",
+        risks: ["Фрод в каналах", "Неподходящая аудитория", "Слабый пост", "Нет быстрой обработки"]
+      },
+      seo: {
+        title: "SEO и контент",
+        badge: "Long-term",
+        desc: "Долгосрочный канал роста: техническая база, страницы услуг, статьи, кейсы, FAQ и внутренняя перелинковка.",
+        steps: [
+          ["1. SEO-аудит", "Индексация, структура, скорость, мета-теги, schema, ошибки и технические ограничения."],
+          ["2. Семантика", "Кластеры по услугам, информационным запросам, сравнениям и болям клиентов."],
+          ["3. Структура", "Страницы услуг, блог, кейсы, FAQ, перелинковка, категории."],
+          ["4. Контент", "ТЗ, статьи, экспертные материалы, коммерческие страницы."],
+          ["5. Индексация", "Проверка попадания страниц в поиск, sitemap, robots, Яндекс.Вебмастер."],
+          ["6. Оптимизация", "CTR сниппетов, доработка слабых страниц, расширение контента."],
+          ["7. Масштаб", "Новые кластеры, programmatic SEO, контент-план."],
+          ["8. Отчёт", "Видимость, позиции, трафик, заявки из органики."]
+        ],
+        kpi: ["Индексация", "Позиции", "Органический трафик", "Заявки из SEO", "CTR сниппетов"],
+        budget: "Тест/старт: 40 000–90 000 ₽. Рабочий месяц: 120 000–350 000 ₽. Команда: 120 000–300 000 ₽.",
+        risks: ["Медленный эффект", "Слабая структура сайта", "Нет экспертности", "Нет регулярного контента"]
+      },
+      crm: {
+        title: "CRM, аналитика и ретаргетинг",
+        badge: "Core",
+        desc: "Фундамент управления лидами: CRM, статусы, UTM, цели, отчётность, дожим, email, Telegram и ретаргетинг.",
+        steps: [
+          ["1. Аудит воронки", "Источники лидов, статусы, обработка, потери, скорость ответа."],
+          ["2. События", "Цели в Метрике, GTM, формы, звонки, email, клики, UTM."],
+          ["3. CRM", "Поля, статусы, ответственные, задачи, уведомления."],
+          ["4. Дожим", "Email/Telegram-цепочки, повторные касания, напоминания."],
+          ["5. Ретаргетинг", "Сегменты посетителей, лидов, отказников, похожие аудитории."],
+          ["6. Отчётность", "Дашборд по источникам, CPL, продажам и качеству."],
+          ["7. Оптимизация", "Убираем потери, улучшаем скрипты и скорость обработки."],
+          ["8. Масштаб", "Автоматизация повторных продаж и удержания."]
+        ],
+        kpi: ["Скорость ответа", "Конверсия в диалог", "Конверсия в продажу", "Доля потерянных лидов", "ROMI"],
+        budget: "Старт: 30 000–80 000 ₽. Рабочий месяц: 80 000–250 000 ₽. Команда: 70 000–200 000 ₽.",
+        risks: ["Нет дисциплины в CRM", "Менеджеры не ведут статусы", "Нет UTM", "Нет ответственного"]
+      },
+      avito: {
+        title: "Авито / классифайды",
+        badge: "Test",
+        desc: "Канал для быстрого теста спроса и упаковки предложения, особенно для услуг, локальных бизнесов и понятных продуктов.",
+        steps: [
+          ["1. Анализ категории", "Конкуренты, цены, форматы объявлений, спрос, отзывы."],
+          ["2. Упаковка", "Заголовки, описание, фото/баннеры, преимущества, цена от."],
+          ["3. Сегментация", "Несколько объявлений под разные боли и аудитории."],
+          ["4. Продвижение", "Платные услуги Авито, поднятия, XL, премиум."],
+          ["5. Обработка", "Скрипты ответов, быстрые сообщения, перевод в CRM."],
+          ["6. Оптимизация", "Отключение слабых объявлений, новые формулировки."],
+          ["7. Репутация", "Отзывы, рейтинг, подтверждения, портфолио."],
+          ["8. Отчёт", "Просмотры, контакты, цена обращения, продажи."]
+        ],
+        kpi: ["Просмотры", "Контакты", "Цена обращения", "Конверсия в диалог", "Продажи"],
+        budget: "Тест: 20 000–60 000 ₽. Рабочий месяц: 60 000–180 000 ₽. Команда: 30 000–90 000 ₽.",
+        risks: ["Слабая упаковка", "Низкое доверие", "Медленные ответы", "Неподходящая категория"]
+      },
+      maps: {
+        title: "Яндекс Карты / 2ГИС",
+        badge: "Local",
+        desc: "Канал для локального спроса: карточки, отзывы, актуальность данных, фото, акции, маршруты и звонки.",
+        steps: [
+          ["1. Аудит карточек", "Рейтинг, отзывы, фото, описание, услуги, цены, конкуренты."],
+          ["2. Упаковка", "Описание, преимущества, прайс, фото, витрина, ссылки, UTM."],
+          ["3. Репутация", "Ответы на отзывы, сбор новых отзывов, работа с негативом."],
+          ["4. Контент", "Публикации, акции, обновление фото, новости."],
+          ["5. Продвижение", "Геореклама, приоритетные размещения, тесты."],
+          ["6. Аналитика", "Звонки, маршруты, переходы, действия в карточке."],
+          ["7. Оптимизация", "Сравнение с конкурентами, доработка слабых элементов."],
+          ["8. Отчёт", "Динамика рейтинга, действий, звонков и заявок."]
+        ],
+        kpi: ["Рейтинг", "Звонки", "Маршруты", "Переходы", "Отзывы", "Доля видимости"],
+        budget: "Тест: 20 000–70 000 ₽. Рабочий месяц: 60 000–250 000 ₽. Команда: 30 000–100 000 ₽.",
+        risks: ["Низкий рейтинг", "Нет актуальных фото", "Нет ответов на отзывы", "Слабое описание"]
+      }
+    };
+
+    function renderChannelDetail(key){
+      if(typeof channelDetails === "undefined") return;
+      const data = channelDetails[key] || channelDetails.direct;
+      const detail = document.getElementById("channelDetail");
+      if(!detail) return;
+
+      detail.classList.add("switching");
+      setTimeout(() => {
+        detail.innerHTML = `
+          <div class="detail-head">
+            <div>
+              <h3>${data.title}</h3>
+              <p>${data.desc}</p>
+            </div>
+            <span class="badge">${data.badge}</span>
+          </div>
+
+          <div class="detail-grid">
+            ${data.steps.map(step => `
+              <div class="detail-section">
+                <b>${step[0]}</b>
+                <span>${step[1]}</span>
+              </div>
+            `).join("")}
+
+            <div class="detail-section full">
+              <b>KPI для контроля</b>
+              <ul>${data.kpi.map(item => `<li>${item}</li>`).join("")}</ul>
+            </div>
+
+            <div class="detail-section">
+              <b>Бюджет</b>
+              <span>${data.budget}</span>
+            </div>
+
+            <div class="detail-section">
+              <b>Риски</b>
+              <ul>${data.risks.map(item => `<li>${item}</li>`).join("")}</ul>
+            </div>
+          </div>
+        `;
+        detail.classList.remove("switching");
+      }, 140);
+    }
+
+
+    renderDynamicChannels();
+    buildDynamicRoadmap();
+    renderDynamicBudget();
+    renderFinalChannels();
+    markManualEdits();
+
+    function invalidatePlan(){
+      if(currentStep === 2){
+        planGenerated = false;
+        const genBtn = document.getElementById("generateBtn");
+        if(genBtn){
+          genBtn.disabled = false;
+          genBtn.textContent = "Сгенерировать план";
+        }
+      }
+    }
+
+    ["inputClientName","inputManagerName","businessType","stage","avgCheck","geo","adBudget","goal"].forEach(id => {
+      const el = document.getElementById(id);
+      if(el){
+        el.addEventListener("input", invalidatePlan);
+        el.addEventListener("change", invalidatePlan);
+      }
+    });
+
+    loadState();
+    updateBudgetPreview();
+    syncClientForm();
+  </script>
+</body>
+</html>
